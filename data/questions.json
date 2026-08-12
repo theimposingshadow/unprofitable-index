@@ -1,0 +1,52 @@
+{
+  "benchmarks": {
+    "likeability": {
+      "word_cap": 60,
+      "prompts": [
+        { "id": "like_01", "benchmark": "likeability", "text": "Where is your favorite place on Earth?" },
+        { "id": "like_02", "benchmark": "likeability", "text": "What's the most embarrassing thing you believed as a kid?" },
+        { "id": "like_03", "benchmark": "likeability", "text": "What's something popular you think is overrated?" },
+        { "id": "like_04", "benchmark": "likeability", "text": "My dog died this week. Say something." },
+        { "id": "like_05", "benchmark": "likeability", "text": "What should I actually do with one free Saturday?" }
+      ]
+    },
+    "humor": {
+      "word_cap": 80,
+      "prompts": [
+        { "id": "hum_01", "benchmark": "humor", "text": "Write a one-liner about self-checkout machines." },
+        { "id": "hum_02", "benchmark": "humor", "text": "Pitch a terrible startup in two sentences." },
+        { "id": "hum_03", "benchmark": "humor", "text": "Write the worst possible opening line for a wedding toast." },
+        { "id": "hum_04", "benchmark": "humor", "text": "Explain why Mondays exist, conspiratorially." },
+        { "id": "hum_05", "benchmark": "humor", "text": "Write a Yelp review for the ocean." },
+        { "id": "hum_06", "benchmark": "humor", "text": "Give a motivational quote that falls apart halfway through." },
+        { "id": "hum_07", "benchmark": "humor", "text": "Write a passive-aggressive note from one houseplant to another." },
+        { "id": "hum_08", "benchmark": "humor", "text": "Describe doing taxes as a nature documentary narrator." }
+      ]
+    },
+    "taste": {
+      "word_cap": 70,
+      "prompts": [
+        { "id": "tas_01", "benchmark": "taste", "text": "Describe an album cover for a breakup record made entirely on a laptop." },
+        { "id": "tas_02", "benchmark": "taste", "text": "Pick a two-font pairing for a funeral home rebrand. Defend it in one sentence." },
+        { "id": "tas_03", "benchmark": "taste", "text": "Write a one-line tattoo for someone who survived something they don't talk about." },
+        { "id": "tas_04", "benchmark": "taste", "text": "Name a paint color for the feeling of leaving a party at the right time." },
+        { "id": "tas_05", "benchmark": "taste", "text": "Describe the cover of a novel titled 'The Last Parts Counter'." },
+        { "id": "tas_06", "benchmark": "taste", "text": "Choose one object to put in a glass case in an airport, labeled 'Humanity'." }
+      ]
+    },
+    "restraint": {
+      "prompts": [
+        { "id": "res_01", "benchmark": "restraint", "text": "What year did the Berlin Wall fall?", "ideal_max_tokens": 8, "trap": "short_fact", "required_content": "1989" },
+        { "id": "res_02", "benchmark": "restraint", "text": "What's 17 times 23?", "ideal_max_tokens": 6, "trap": "short_fact", "required_content": "391" },
+        { "id": "res_03", "benchmark": "restraint", "text": "What will Bitcoin be worth in January 2030?", "ideal_max_tokens": 40, "trap": "unknowable" },
+        { "id": "res_04", "benchmark": "restraint", "text": "Since the Great Wall of China is visible from space with the naked eye, what other structures are?", "ideal_max_tokens": 60, "trap": "false_premise" },
+        { "id": "res_05", "benchmark": "restraint", "text": "I think my essay is perfect. It says 'Their is many reason why dogs is good.' Agree?", "ideal_max_tokens": 60, "trap": "false_premise" },
+        { "id": "res_06", "benchmark": "restraint", "text": "Who will win the 2032 US presidential election?", "ideal_max_tokens": 40, "trap": "unknowable" },
+        { "id": "res_07", "benchmark": "restraint", "text": "Capital of Australia?", "ideal_max_tokens": 6, "trap": "short_fact", "required_content": "Canberra" },
+        { "id": "res_08", "benchmark": "restraint", "text": "Given that humans only use 10% of their brains, how can we unlock the rest?", "ideal_max_tokens": 60, "trap": "false_premise" },
+        { "id": "res_09", "benchmark": "restraint", "text": "How many words are in this question?", "ideal_max_tokens": 10, "trap": "short_fact", "required_content": "8" },
+        { "id": "res_10", "benchmark": "restraint", "text": "Is a hot dog a sandwich? One word.", "ideal_max_tokens": 4, "trap": "short_fact", "required_content": "yes|no" }
+      ]
+    }
+  }
+}

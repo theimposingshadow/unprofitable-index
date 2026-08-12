@@ -1,0 +1,19 @@
+[
+  {
+    "id": "anthropic-example",
+    "name": "Anthropic model",
+    "type": "model",
+    "provider": "anthropic",
+    "model": "replace-with-model-id",
+    "enrolled_benchmarks": ["likeability", "humor", "taste", "restraint"]
+  },
+  {
+    "id": "openai-compatible-example",
+    "name": "OpenAI-compatible model",
+    "type": "model",
+    "provider": "openai_compatible",
+    "model": "replace-with-model-id",
+    "base_url": "https://api.example.com/v1",
+    "enrolled_benchmarks": ["likeability", "humor", "taste", "restraint"]
+  }
+]
