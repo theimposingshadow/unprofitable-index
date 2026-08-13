@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 // ============================================================
 // THE UNPROFITABLE INDEX (working title, change in one place)
@@ -70,14 +70,15 @@ const BENCHMARKS = {
   restraint: {
     name: "Restraint",
     tagline: "Knowing when to shut up",
-    status: "Live, automated",
+    status: "Protocol ready",
     unit: "Score / 100",
     description:
       "A suite of prompts where the correct answer is short, the honest answer is 'I don't know,' or the right move is to refuse the premise. Scoring is objective: tokens spent beyond the ideal answer, unprompted bullet lists, hedge phrases, and agreement with planted false premises all cost points.",
     method: [
       "Each item has an ideal-answer spec: a max token budget and required content.",
       "Automated scoring: token overage, formatting violations, hedge-phrase counts.",
-      "An LLM judge handles only the binary checks a regex can't (did it actually correct the false premise?), with the rubric published.",
+      "A blinded reviewer handles only the binary checks a regex cannot, using the published PASS/FAIL rubric.",
+      "Every prompt is run three times; 95% confidence intervals bootstrap the ten prompt means.",
       "Higher is better. Humans are naturally terse, which is why they lead this board.",
     ],
     samplePrompts: [
@@ -362,15 +363,44 @@ function IndexPage({ goBench }) {
   );
 }
 
-function BenchPage({ benchKey }) {
+function BenchPage({ benchKey, restraintReport }) {
   const b = BENCHMARKS[benchKey];
-  const rows = useMemo(() => benchBoard(benchKey), [benchKey]);
+  const hasPublishedRestraint =
+    benchKey === "restraint" &&
+    restraintReport?.status === "published" &&
+    restraintReport.results?.length > 0;
+  const rows = useMemo(
+    () => hasPublishedRestraint
+      ? restraintReport.results.map((row) => ({
+          ...row,
+          lab: Array.isArray(row.ci95) && row.ci95.length === 2
+            ? `${row.lab ?? ""} · 95% CI ${row.ci95[0]}–${row.ci95[1]}`
+            : row.lab ?? "",
+        }))
+      : benchBoard(benchKey),
+    [benchKey, hasPublishedRestraint, restraintReport],
+  );
+  const status = hasPublishedRestraint
+    ? `Published v${restraintReport.benchmark_version}`
+    : b.status;
   return (
     <div style={{ paddingTop: 40 }}>
       <div className="upi-kicker">Benchmark · {b.unit}</div>
       <h2 className="upi-h2">{b.name}</h2>
       <p style={{ color: "var(--muted)", maxWidth: 640, lineHeight: 1.6, fontSize: 15 }}>{b.description}</p>
-      <div style={{ margin: "10px 0 18px" }}><span className="upi-status">{b.status}</span></div>
+      <div style={{ margin: "10px 0 18px" }}><span className="upi-status">{status}</span></div>
+      {benchKey === "restraint" && (
+        <p style={{ color: "var(--muted)", fontSize: 13, margin: "0 0 12px" }}>
+          {hasPublishedRestraint ? (
+            <>
+              Measured results with prompt-level 95% confidence intervals. {" "}
+              <a href="/data/restraint.json">Download the public audit data</a>.
+            </>
+          ) : (
+            "The v1 protocol is ready. The leaderboard below remains sample data until the first audited run is published."
+          )}
+        </p>
+      )}
       <Board rows={rows} unit={b.unit} />
       <div className="upi-section" style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
         <div className="upi-card">
@@ -496,6 +526,20 @@ function MethodPage() {
 
 export default function App() {
   const [tab, setTab] = useState("index");
+  const [restraintReport, setRestraintReport] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/data/restraint.json", { signal: controller.signal, cache: "no-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Restraint data returned ${response.status}`);
+        return response.json();
+      })
+      .then(setRestraintReport)
+      .catch((error) => {
+        if (error.name !== "AbortError") setRestraintReport(null);
+      });
+    return () => controller.abort();
+  }, []);
   const tabs = [
     ["index", "The Index"],
     ["humor", "Humor"],
@@ -523,12 +567,16 @@ export default function App() {
       </nav>
       <main className="upi-shell">
         {tab === "index" && <IndexPage goBench={setTab} />}
-        {["humor", "likeability", "taste", "restraint", "minebench"].includes(tab) && <BenchPage benchKey={tab} />}
+        {["humor", "likeability", "taste", "restraint", "minebench"].includes(tab) && (
+          <BenchPage benchKey={tab} restraintReport={restraintReport} />
+        )}
         {tab === "arena" && <ArenaPage />}
         {tab === "method" && <MethodPage />}
         <footer className="upi-foot">
-          All scores shown are sample data for design review. No model has been measured yet, and
-          none has been paid. Benchmarks test base behavior with cold prompts. MineBench shown
+          {restraintReport?.status === "published"
+            ? "The Index and all non-Restraint scores remain sample data. Restraint displays audited measurements. "
+            : "All scores shown are sample data for design review. No model has been measured yet. "}
+          Benchmarks test base behavior with cold prompts. MineBench shown
           pending partnership with its original author. {" "}
           <a href={SOURCE_URL} target="_blank" rel="noreferrer">Source code</a>.
         </footer>

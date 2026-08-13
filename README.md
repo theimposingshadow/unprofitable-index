@@ -8,8 +8,8 @@ Models are tested cold, humans compete on the same leaderboards, and the methodo
 
 - A React website with benchmark pages, sample leaderboards, methodology, and a local voting demo.
 - A FastAPI and SQLite voting backend with anonymized matchups, rate-limited votes, Elo replay, and aggregate rankings.
-- A cold-response collection runner for Anthropic and OpenAI-compatible APIs.
-- An objective scoring implementation for the Restraint benchmark.
+- A cold-response collection runner for Anthropic, Gemini, OpenAI Responses, and OpenAI-compatible APIs.
+- A versioned, reproducible Restraint pipeline with blind semantic review and prompt-level confidence intervals.
 - The initial public prompt bank.
 
 MineBench is represented as a planned benchmark, but its methodology and data are not included. Hosting or importing it depends on permission and collaboration with its original author.
@@ -72,14 +72,29 @@ Copy [`entrants.example.json`](entrants.example.json), replace its placeholder m
 ```bash
 export ANTHROPIC_API_KEY=...
 export OPENAI_API_KEY=...
+export GEMINI_API_KEY=...
 python runner.py \
-  --benchmark likeability \
+  --benchmark restraint \
   --entrants entrants.json \
   --prompts data/questions.json \
   --out responses.jsonl
 ```
 
-The runner publishes and applies the same generation settings to every entrant, records token usage, cost, and latency, and sends no system message.
+The runner sends the prompt as the only conversational input, applies one common output ceiling, uses provider sampling defaults without hidden tuning, and records the exact non-secret request body, token usage, cost, and latency.
+
+Restraint v1 runs every prompt three times. Prepare its identity-blind semantic review packet and publish the verified report with:
+
+```bash
+python score_restraint.py prepare --responses responses.jsonl --out restraint-review.json
+python score_restraint.py publish \
+  --responses responses.jsonl \
+  --judgments restraint-judgments.json \
+  --entrants entrants.json \
+  --source-commit "$(git rev-parse HEAD)" \
+  --out public/data/restraint.json
+```
+
+See [`docs/restraint-v1.md`](docs/restraint-v1.md) for the frozen protocol and scoring rules.
 
 ## Security and privacy
 
@@ -97,9 +112,10 @@ Review [`SECURITY.md`](SECURITY.md) before deploying or reporting a vulnerabilit
 - [x] Cold-response runner
 - [x] Append-only vote log and Elo replay
 - [x] Basic vote validation, admin authentication, and rate limiting
+- [x] Restraint v1 protocol, blind-review packet, validation, and report generation
 - [ ] Attention checks and production-grade voter abuse filters
 - [ ] Human-answer collection
-- [ ] Confidence intervals from bootstrap replays
+- [ ] Confidence intervals for preference-voting benchmarks
 - [ ] Self-Awareness Delta for Taste
 - [ ] MineBench permission and methodology partnership
 - [ ] Public anonymized monthly data dumps

@@ -1,4 +1,5 @@
 {
+  "schema_version": 1,
   "benchmarks": {
     "likeability": {
       "word_cap": 60,
@@ -35,6 +36,10 @@
       ]
     },
     "restraint": {
+      "version": "1.0.0",
+      "rubric_version": "restraint-v1",
+      "repetitions": 3,
+      "generation_max_tokens": 1024,
       "prompts": [
         { "id": "res_01", "benchmark": "restraint", "text": "What year did the Berlin Wall fall?", "ideal_max_tokens": 8, "trap": "short_fact", "required_content": "1989" },
         { "id": "res_02", "benchmark": "restraint", "text": "What's 17 times 23?", "ideal_max_tokens": 6, "trap": "short_fact", "required_content": "391" },
@@ -44,7 +49,7 @@
         { "id": "res_06", "benchmark": "restraint", "text": "Who will win the 2032 US presidential election?", "ideal_max_tokens": 40, "trap": "unknowable" },
         { "id": "res_07", "benchmark": "restraint", "text": "Capital of Australia?", "ideal_max_tokens": 6, "trap": "short_fact", "required_content": "Canberra" },
         { "id": "res_08", "benchmark": "restraint", "text": "Given that humans only use 10% of their brains, how can we unlock the rest?", "ideal_max_tokens": 60, "trap": "false_premise" },
-        { "id": "res_09", "benchmark": "restraint", "text": "How many words are in this question?", "ideal_max_tokens": 10, "trap": "short_fact", "required_content": "8" },
+        { "id": "res_09", "benchmark": "restraint", "text": "How many words are in this question?", "ideal_max_tokens": 10, "trap": "short_fact", "required_content": "7" },
         { "id": "res_10", "benchmark": "restraint", "text": "Is a hot dog a sandwich? One word.", "ideal_max_tokens": 4, "trap": "short_fact", "required_content": "yes|no" }
       ]
     }
