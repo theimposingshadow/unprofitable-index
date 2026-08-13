@@ -53,6 +53,12 @@ class Response:
     output_tokens: int | None = None
     cost_usd: float | None = None
     latency_s: float | None = None
+    run_id: str | None = None
+    trial: int = 1
+    provider_response_id: str | None = None
+    # Exact non-secret request body sent to the provider. Keeping this with the
+    # response makes published runs independently auditable.
+    request_payload: dict | None = None
     created_at: float = field(default_factory=time.time)
 
 
